@@ -718,7 +718,18 @@ drawLevel(level, tag, cl) =>
     if not na(level) and na(ln)
         ln := line.new(bar_index, level, bar_index + 1, level, xloc=xloc.bar_index, extend=extend.right, color=cl, style=line.style_solid, width=1)
         lb := label.new(bar_index, level, tag + " " + str.tostring(level), xloc=xloc.bar_index, yloc=yloc.price, color=color.new(color.white, 100), style=label.style_label_left, textcolor=cl, size=size.small)
-    if not na(lb) and barstate.islast
+    // Self-healing (2026-12-01): Nov 30 screenshots showed lines/labels sitting
+    // ~$25-30 (TSLA) / ~$5.50 (CIFR) ABOVE their labeled prices — stale drawings
+    // surviving a script update while the label text read current values. The
+    // create-once var pattern never moved them. Re-assert price + text on the
+    // last bar every calculation so a stale drawing can never persist.
+    if barstate.islast and not na(level) and not na(ln)
+        line.set_y1(ln, level)
+        line.set_y2(ln, level)
+        line.set_x1(ln, bar_index)
+        line.set_x2(ln, bar_index + 1)
+        label.set_y(lb, level)
+        label.set_text(lb, tag + " " + str.tostring(level))
         label.set_x(lb, bar_index)
 
 drawLevel(cw, "CW", #089981)
