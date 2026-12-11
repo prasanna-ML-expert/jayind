@@ -818,9 +818,12 @@ if barstate.islast
 // carry-forward - the current partial day has no bar yet). Bars rise from
 // a band base anchored to pcrAnchor (min of lowest wall and lowest low
 // over the aligned window, so the band sits below every candle in the
-// PCR window). The band is 16% of the anchor tall; the 50 line (= PCR
-// 1.0) sits 10/14 up the band; bar height = PCR x 10 units, clamped to
-// the band top (PCR 1.4). Red when put-heavy (PCR > 1), green when
+// PCR window). The band is 16% of the anchor tall; the band top is
+// PCR 3.5 (user directive 2026-12-11: the old PCR 1.4 ceiling clamped
+// every put-heavy bar to the same full height, hiding relative
+// differences; history max is 3.31, so 3.5 never clamps). The dotted
+// line (= PCR 1.0) sits 1/3.5 up the band; bar height is linear in
+// PCR. Red when put-heavy (PCR > 1), green when
 // call-heavy (PCR < 1). (Board Index uses fixed points; here the band
 // scales with price so it works from $4 to $880.) Daily timeframe only.
 int barDate = year(time) * 10000 + month(time) * 100 + dayofmonth(time)
@@ -835,8 +838,8 @@ pcrAt(int d) =>
 float pcr = pcrAt(barDate)
 float pcrBandH = pcrAnchor * 0.16
 float pcrBandLo = pcrAnchor * 0.70
-float pcrFifty = pcrBandLo + pcrBandH * 10 / 14
-float pcrPlot = pcrBandLo + math.min(nz(pcr, 1) * pcrBandH * 10 / 14, pcrBandH)
+float pcrFifty = pcrBandLo + pcrBandH / 3.5
+float pcrPlot = pcrBandLo + math.min(nz(pcr, 1) / 3.5, 1) * pcrBandH
 color pcrCol = na(pcr) ? na : pcr > 1 ? color.new(#f23645, 0) : color.new(#089981, 0)
 var line[] pcrLines = array.new_line()
 if timeframe.isdaily and not na(pcr) and not na(pcrPlot) and not na(pcrBandLo)
