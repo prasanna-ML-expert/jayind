@@ -673,12 +673,10 @@ if(!data||!data.values||!data.values.length){chart.innerHTML='<div class="gpnone
 dates.textContent='latest '+data.latest+' \u00b7 '+data.rating+' \u00b7 '+data.as_of;
 var html='';
 data.values.forEach(function(p){html+='<div class="fgbar" style="height:'+Math.max(2,p.v)+'%;background:'+zone(p.v)+'" title="'+p.v+' \u00b7 '+p.t+'"></div>'});
-/* fib retracement lines of the available bars' range (user choice 2026-12-13;
-   classic pivots projected outside the 0-100 index bounds) */
-var vs=data.values.map(function(p){return p.v}),H=Math.max.apply(null,vs),L=Math.min.apply(null,vs);
-[[0.236,'23.6%'],[0.382,'38.2%'],[0.5,'50%'],[0.618,'61.8%'],[0.786,'78.6%']].forEach(function(f){
-var lv=H-f[0]*(H-L);
-html+='<div class="fgpivot" style="bottom:calc(2px + (100% - 14px) * '+(lv/100).toFixed(4)+');border-color:'+zone(lv)+'"><span style="color:'+zone(lv)+'">'+f[1]+' '+Math.round(lv)+'</span></div>'});
+/* fixed zone-boundary lines (user directive 2026-12-13): 24 extreme fear,
+   44 fear, 55 neutral, 74 greed, each in its zone color */
+[24,44,55,74].forEach(function(lv){
+html+='<div class="fgpivot" style="bottom:calc(2px + (100% - 14px) * '+(lv/100).toFixed(4)+');border-color:'+zone(lv)+'"><span style="color:'+zone(lv)+'">'+lv+'</span></div>'});
 chart.innerHTML=html;
 document.getElementById('fgoldest').textContent=data.values[0].t;
 document.getElementById('fgnewest').textContent=data.values[data.values.length-1].t}
