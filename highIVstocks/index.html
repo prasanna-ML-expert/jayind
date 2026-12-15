@@ -731,7 +731,7 @@ const rows=[...tv.querySelectorAll('tbody tr')].map(tr=>{
     prem:(()=>{const c=parseFloat(tr.dataset.atmCall),p=parseFloat(tr.dataset.atmPut);return(!isNaN(c)&&!isNaN(p))?(c+p)/2:null})(),
     oner:tr.dataset.oner?parseFloat(tr.dataset.oner):null,
     pcr:tr.dataset.pcr?parseFloat(tr.dataset.pcr):null,
-    note:tds[8]?tds[8].innerHTML.trim():'',
+    note:tds[8]?(()=>{const c=tds[8].classList.contains('pos')?'pos':tds[8].classList.contains('neg')?'neg':'';const h=tds[8].innerHTML.trim();return c?`<span class="${c}">${h}</span>`:h})():'',
     pat:null,plo:null,phi:null};
 }).filter(r=>r.price!=null&&r.pw!=null&&r.cw!=null);
 let PAT={};try{PAT=JSON.parse(document.getElementById('patdata').textContent||'{}')}catch(e){PAT={}}
